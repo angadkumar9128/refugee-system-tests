@@ -59,7 +59,7 @@ The workflow:
 1. Fetches all seven repositories and fast-forwards only the configured branch (`develop`, except CI-CD-Monitor's `main`).
 2. Preserves local tracked/untracked changes with a temporary stash and reapplies them after the pull. A conflict stops the workflow safely; it never force-resets a source checkout.
 3. Detects which repositories actually received new commits.
-4. Rebuilds/restarts only the affected local application stacks, in dependency order, using each repository's own `scripts/up.sh`.
+4. Rebuilds/restarts only the affected local application stacks, in dependency order, using each repository's own `scripts/up.sh`. Before a PBMS rebuild, `tooling/scripts/prepare-pbms-keycloak-env.py` replaces PBMS's stock `admin/admin` Keycloak placeholders with the shared Registry administrator credentials; explicit custom PBMS credentials are preserved. The helper never prints passwords and keeps the PBMS `.env` restricted to mode `0600`.
 5. Builds and lints Staff-Portal-Hub with npm when that repository changes. CI-CD-Monitor is reporting/workflow-only and has no local application container.
 
 Dependency mapping:
