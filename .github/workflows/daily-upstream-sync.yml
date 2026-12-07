@@ -5,6 +5,17 @@ on:
     # 10:30 AM Asia/Kolkata (UTC+05:30) = 05:00 UTC
     - cron: "0 5 * * *"
   workflow_dispatch:
+    inputs:
+      force_deploy:
+        description: "Deploy selected repositories even when upstream sync found no new commits"
+        required: false
+        type: boolean
+        default: false
+      deploy_repositories:
+        description: "Comma-separated repository names to deploy when force_deploy is enabled"
+        required: false
+        type: string
+        default: "REFUGEE_PBMS,Refugee-G2P-Bridge,Staff-Portal-Hub"
 
 permissions:
   contents: read
@@ -38,12 +49,12 @@ jobs:
         run: bash tooling/scripts/sync-upstream-repositories.sh
 
       - name: Rebuild and restart only affected application stacks
-        if: ${{ success() && steps.sync.outputs.changed_repositories != '' }}
+        if: ${{ success() && (steps.sync.outputs.changed_repositories != '' || (github.event_name == 'workflow_dispatch' && inputs.force_deploy)) }}
         env:
           REFUGEE_SYSTEM_WORKSPACE: /home/kumar/REFUGEE-SYSTEM
-          CHANGED_REPOSITORIES: ${{ steps.sync.outputs.changed_repositories }}
+          CHANGED_REPOSITORIES: ${{ steps.sync.outputs.changed_repositories || (inputs.force_deploy && inputs.deploy_repositories) || '' }}
         run: bash tooling/scripts/deploy-changed-repositories.sh
 
       - name: Skip deployment when no upstream commits changed
-        if: ${{ success() && steps.sync.outputs.changed_repositories == '' }}
+        if: ${{ success() && steps.sync.outputs.changed_repositories == '' && !(github.event_name == 'workflow_dispatch' && inputs.force_deploy) }}
         run: echo "All source repositories are already up to date; no rebuild required."
