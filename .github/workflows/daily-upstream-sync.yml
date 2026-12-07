@@ -1,4 +1,4 @@
-name: Daily upstream repository sync
+name: Daily upstream sync and changed-service deployment
 
 on:
   schedule:
@@ -10,14 +10,14 @@ permissions:
   contents: read
 
 concurrency:
-  group: daily-upstream-sync
+  group: daily-upstream-sync-and-deploy
   cancel-in-progress: false
 
 jobs:
-  sync-local-workspace:
-    name: Pull upstream changes into the WSL workspace
+  sync-and-deploy-local:
+    name: Sync upstream repositories and deploy changed services in WSL
     runs-on: [self-hosted, linux, x64, wsl]
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - name: Check out the test automation repository
         uses: actions/checkout@v5
@@ -26,8 +26,21 @@ jobs:
         run: |
           test -d /home/kumar/REFUGEE-SYSTEM/repositories
           test -x tooling/scripts/sync-upstream-repositories.sh
+          test -x tooling/scripts/deploy-changed-repositories.sh
 
       - name: Fetch and fast-forward all seven upstream repositories
+        id: sync
         env:
           REFUGEE_SYSTEM_WORKSPACE: /home/kumar/REFUGEE-SYSTEM
         run: bash tooling/scripts/sync-upstream-repositories.sh
+
+      - name: Rebuild and restart only affected application stacks
+        if: ${{ success() && steps.sync.outputs.changed_repositories != '' }}
+        env:
+          REFUGEE_SYSTEM_WORKSPACE: /home/kumar/REFUGEE-SYSTEM
+          CHANGED_REPOSITORIES: ${{ steps.sync.outputs.changed_repositories }}
+        run: bash tooling/scripts/deploy-changed-repositories.sh
+
+      - name: Skip deployment when no upstream commits changed
+        if: ${{ success() && steps.sync.outputs.changed_repositories == '' }}
+        run: echo "All source repositories are already up to date; no rebuild required."

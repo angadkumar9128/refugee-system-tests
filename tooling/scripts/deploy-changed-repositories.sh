@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="${REFUGEE_SYSTEM_WORKSPACE:-/home/kumar/REFUGEE-SYSTEM}"
+CHANGED="${CHANGED_REPOSITORIES:-}"
+if [[ ! -d "$ROOT/repositories" ]]; then
+  echo "[deploy] Workspace not found: $ROOT" >&2
+  exit 2
+fi
+if [[ -z "$CHANGED" ]]; then
+  echo "[deploy] No changed repositories supplied; nothing to deploy."
+  exit 0
+fi
+
+declare -A selected=()
+for name in ${CHANGED//,/ }; do
+  case "$name" in
+    REFUGEE_PBMS)
+      selected[pbms]=1
+      selected[bridge]=1
+      selected[dashboard]=1
+      ;;
+    Refugee-Registry)
+      selected[registry]=1
+      selected[bridge]=1
+      selected[dashboard]=1
+      ;;
+    Refugee-SPAR)
+      selected[spar]=1
+      selected[bridge]=1
+      selected[dashboard]=1
+      ;;
+    Refugee-G2P-Bridge)
+      selected[bridge]=1
+      selected[dashboard]=1
+      ;;
+    Refugee-Dashboard)
+      selected[dashboard]=1
+      ;;
+    Staff-Portal-Hub)
+      selected[staff_portal]=1
+      ;;
+    CI-CD-Monitor)
+      echo "[deploy] CI-CD-Monitor contains reporting workflows only; no local app image/container to rebuild."
+      ;;
+    *)
+      echo "[deploy] ERROR: unknown repository '$name'." >&2
+      exit 2
+      ;;
+  esac
+done
+
+run_stack() {
+  local repo="$1"
+  echo
+  echo "========== Deploying $repo =========="
+  cd "$ROOT/repositories/$repo"
+  ./scripts/up.sh
+}
+
+# Keep the dependency order: Registry -> SPAR -> PBMS -> Bridge -> Dashboard.
+if [[ -n "${selected[registry]:-}" ]]; then
+  # Keep automated refreshes from inserting another demo beneficiary dataset.
+  cd "$ROOT/repositories/Refugee-Registry"
+  LOAD_SAMPLE_DATA=false ./scripts/up.sh
+fi
+
+if [[ -n "${selected[spar]:-}" ]]; then
+  run_stack Refugee-SPAR
+fi
+
+if [[ -n "${selected[pbms]:-}" ]]; then
+  run_stack REFUGEE_PBMS
+fi
+
+if [[ -n "${selected[bridge]:-}" ]]; then
+  echo
+  echo "[deploy] Applying Bridge read-only grants to PBMS and Registry databases."
+  cd "$ROOT/repositories/Refugee-G2P-Bridge"
+  ./scripts/grant-bridge-readonly.sh
+  ./scripts/up.sh
+fi
+
+if [[ -n "${selected[dashboard]:-}" ]]; then
+  run_stack Refugee-Dashboard
+fi
+
+if [[ -n "${selected[staff_portal]:-}" ]]; then
+  echo
+  echo "========== Building Staff-Portal-Hub =========="
+  cd "$ROOT/repositories/Staff-Portal-Hub/Portal_hub"
+  npm ci
+  npm run build
+  npm run lint
+  # Reuse the local Registry Keycloak admin credentials without printing them.
+  set -a
+  # shellcheck disable=SC1091
+  source "$ROOT/repositories/Refugee-Registry/.env"
+  set +a
+  KEYCLOAK_ADMIN="${REFUGEE_KEYCLOAK_ADMIN:-admin}" \
+  KEYCLOAK_ADMIN_PASSWORD="${REFUGEE_KEYCLOAK_ADMIN_PASSWORD:-}" \
+    npm run setup:sso
+fi
+
+if [[ -z "${selected[registry]:-}${selected[spar]:-}${selected[pbms]:-}${selected[bridge]:-}${selected[dashboard]:-}${selected[staff_portal]:-}" ]]; then
+  echo "[deploy] No application stack required a rebuild."
+  exit 0
+fi
+
+echo
+echo "[deploy] All selected application stacks rebuilt/restarted successfully."

@@ -18,6 +18,7 @@ declare -A BRANCHES=(
 )
 
 failures=0
+changed_repos=()
 for name in "${!BRANCHES[@]}"; do
   repo="$ROOT/repositories/$name"
   branch="${BRANCHES[$name]}"
@@ -37,6 +38,7 @@ for name in "${!BRANCHES[@]}"; do
     continue
   fi
 
+  before="$(git -C "$repo" rev-parse HEAD)"
   stash_ref=""
   if [[ -n "$(git -C "$repo" status --porcelain)" ]]; then
     echo "[sync] Preserving local modifications in a temporary Git stash."
@@ -66,7 +68,14 @@ for name in "${!BRANCHES[@]}"; do
     fi
   fi
 
-  echo "[sync] Updated to $(git -C "$repo" rev-parse --short HEAD)"
+  after="$(git -C "$repo" rev-parse HEAD)"
+  if [[ "$before" != "$after" ]]; then
+    changed_repos+=("$name")
+    echo "[sync] Upstream changes detected: $before -> $after"
+  else
+    echo "[sync] Already up to date."
+  fi
+  echo "[sync] Current HEAD: $(git -C "$repo" rev-parse --short HEAD)"
   git -C "$repo" status --short --branch
 done
 
@@ -76,5 +85,11 @@ if (( failures > 0 )); then
   exit 1
 fi
 
+changed_csv="$(IFS=,; printf '%s' "${changed_repos[*]}")"
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+  printf 'changed_repositories=%s\n' "$changed_csv" >> "$GITHUB_OUTPUT"
+fi
+
 echo
 echo "[sync] All seven repositories are synchronized."
+echo "[sync] Changed repositories: ${changed_csv:-none}"

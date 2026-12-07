@@ -29,19 +29,19 @@ cd ../Refugee-SPAR
 ./scripts/up.sh
 SEED_FROM_FIXTURE=true ./scripts/seed-demo.sh
 
-cd ../Refugee-G2P-Bridge
-./scripts/up.sh
-./scripts/seed-demo.sh
-
 cd ../REFUGEE_PBMS
 ./scripts/up.sh
 ./scripts/seed-programs.sh
+
+cd ../Refugee-G2P-Bridge
+./scripts/up.sh
+./scripts/seed-demo.sh
 
 cd ../Refugee-Dashboard
 ./scripts/up.sh
 
 cd ../Staff-Portal-Hub/Portal_hub
-npm install
+npm ci
 npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
@@ -88,11 +88,17 @@ npm run lint
 
 The Playwright configuration uses one local worker and a 120-second test timeout because parallel browser runs overloaded the full local stack. UI and API tests read endpoint and credentials from ignored environment files; never put passwords in test source.
 
-## Daily GitHub synchronization
+## Daily synchronization and changed-service deployment
 
 Workflow: `.github/workflows/daily-upstream-sync.yml` in `angadkumar9128/refugee-system-tests`.
 
-Schedule: 05:00 UTC = 10:30 AM Asia/Kolkata. It runs on a self-hosted runner labelled `wsl` on this computer, because only a self-hosted runner can update the local WSL checkouts. Keep the computer awake and connected at that time. GitHub can delay scheduled jobs, so use `workflow_dispatch` for an immediate sync when needed.
+Schedule: 05:00 UTC = 10:30 AM Asia/Kolkata. It runs on a self-hosted runner labelled `wsl` on this computer, because only a self-hosted runner can update the local WSL checkouts. Keep the computer awake and connected at that time. GitHub can delay scheduled jobs, so use `workflow_dispatch` for an immediate sync/deployment when needed.
+
+After synchronization, the workflow detects changed repositories and runs `tooling/scripts/deploy-changed-repositories.sh`. It rebuilds only the related stacks using their repository-specific `scripts/up.sh` commands. Dependency order is Registry, SPAR, PBMS, Bridge and Dashboard. Staff Portal Hub is built/linted with npm and its Keycloak client/roles/users are reconciled; it is a Vite app, not a Docker service. CI-CD-Monitor is workflow/reporting-only and has no local container.
+
+The deploy mapping intentionally rebuilds dependent consumers: Registry/PBMS/SPAR/Bridge changes also refresh Bridge and/or the dashboards where needed. Registry updates set `LOAD_SAMPLE_DATA=false` so an automated code refresh does not insert another demo dataset. Docker named volumes and local `.env` files are preserved. Each repository's Compose health checks must pass before the workflow reports success.
+
+This automation runs after the **daily or manually dispatched sync**; it does not react instantly to every upstream push. It never pushes commits to the organization repositories. If sync or stash restoration fails, deployment is skipped. If deployment fails, inspect the failed workflow step and the corresponding repository logs before retrying.
 
 The runner is installed under `/home/kumar/actions-runner`. Windows Task Scheduler task `REFUGEE-SYSTEM GitHub Runner` starts it at Windows logon and daily at 10:25 AM. The task is interactive-only, so the Windows user must be logged in; Wake-to-run and start-when-available are enabled. If the computer is fully powered off, the job can run only after the computer is started and the user logs in.
 
@@ -104,3 +110,5 @@ The runner is installed under `/home/kumar/actions-runner`. Windows Task Schedul
 - Local PBMS and Registry compose overrides are excluded through each repository's `.git/info/exclude`.
 - Do not run `docker compose down -v`, volume pruning or reset scripts as routine troubleshooting.
 - Use each repository's documented `down.sh` to stop services while preserving volumes.
+
+---
