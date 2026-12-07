@@ -22,6 +22,9 @@ jobs:
       - name: Check out the test automation repository
         uses: actions/checkout@v5
 
+      - name: Test deployment credential preparation
+        run: python3 -m unittest discover -s tooling/scripts/tests -v
+
       - name: Verify the local workspace
         run: |
           test -d /home/kumar/REFUGEE-SYSTEM/repositories
