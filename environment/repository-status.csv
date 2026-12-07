@@ -1,8 +1,8 @@
 repository,branch,head_commit,worktree_status
-REFUGEE_PBMS,develop,dbbc5dd,clean
-Refugee-Registry,develop,949808c,clean
-Refugee-G2P-Bridge,develop,980b014,modified-local-idempotency-fix
+REFUGEE_PBMS,develop,1f129d0,clean
+Refugee-Registry,develop,2ef94ac,clean
+Refugee-G2P-Bridge,develop,181ef12,modified-local-idempotency-fix
 Refugee-SPAR,develop,f60a69c,clean
 Refugee-Dashboard,develop,ccb58fc,clean
-Staff-Portal-Hub,develop,f860336,clean
+Staff-Portal-Hub,develop,92281e2,clean
 CI-CD-Monitor,main,2de2117,clean

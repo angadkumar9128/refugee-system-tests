@@ -94,6 +94,8 @@ Workflow: `.github/workflows/daily-upstream-sync.yml` in `angadkumar9128/refugee
 
 Schedule: 05:00 UTC = 10:30 AM Asia/Kolkata. It runs on a self-hosted runner labelled `wsl` on this computer, because only a self-hosted runner can update the local WSL checkouts. Keep the computer awake and connected at that time. GitHub can delay scheduled jobs, so use `workflow_dispatch` for an immediate sync when needed.
 
+The runner is installed under `/home/kumar/actions-runner`. Windows Task Scheduler task `REFUGEE-SYSTEM GitHub Runner` starts it at Windows logon and daily at 10:25 AM. The task is interactive-only, so the Windows user must be logged in; Wake-to-run and start-when-available are enabled. If the computer is fully powered off, the job can run only after the computer is started and the user logs in.
+
 ## Credentials and safe operation
 
 - Keep credentials in ignored `.env` files (mode 600).
