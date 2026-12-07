@@ -2,6 +2,7 @@
 set -Eeuo pipefail
 
 ROOT="${REFUGEE_SYSTEM_WORKSPACE:-/home/kumar/REFUGEE-SYSTEM}"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CHANGED="${CHANGED_REPOSITORIES:-}"
 if [[ ! -d "$ROOT/repositories" ]]; then
   echo "[deploy] Workspace not found: $ROOT" >&2
@@ -70,6 +71,8 @@ if [[ -n "${selected[spar]:-}" ]]; then
 fi
 
 if [[ -n "${selected[pbms]:-}" ]]; then
+  echo "[deploy] Aligning PBMS default Keycloak credentials with the shared Registry Keycloak instance."
+  python3 "$SCRIPT_DIR/prepare-pbms-keycloak-env.py" "$ROOT/repositories"
   run_stack REFUGEE_PBMS
 fi
 
