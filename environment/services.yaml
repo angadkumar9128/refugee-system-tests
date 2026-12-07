@@ -1,0 +1,27 @@
+# Populate only from verified repository configuration and observed runtime.
+# Do not infer ports, API routes, credentials, or dependencies.
+services:
+  pbms:
+    repository: REFUGEE_PBMS
+    branch: develop
+    expected_http_url_from_setup_guide: http://127.0.0.1:8169
+    verified_running: false
+    notes: Confirm actual compose mappings and local .env before startup.
+  registry:
+    repository: Refugee-Registry
+    verified_running: false
+  g2p_bridge:
+    repository: Refugee-G2P-Bridge
+    verified_running: false
+  spar:
+    repository: Refugee-SPAR
+    verified_running: false
+  refugee_dashboard:
+    repository: Refugee-Dashboard
+    verified_running: false
+  staff_portal_hub:
+    repository: Staff-Portal-Hub
+    verified_running: false
+  ci_cd_monitor:
+    repository: CI-CD-Monitor
+    verified_running: false

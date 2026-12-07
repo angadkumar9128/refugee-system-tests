@@ -1,0 +1,24 @@
+{
+  "name": "refugee-system-qa-playwright",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Scalable Playwright UI, smoke and API automation for REFUGEE-SYSTEM",
+  "scripts": {
+    "test": "playwright test",
+    "test:smoke": "playwright test tests/smoke",
+    "test:api": "playwright test tests/api",
+    "test:e2e": "playwright test tests/e2e",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "report": "playwright show-report",
+    "install:browsers": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "dotenv": "^16.6.1"
+  }
+}

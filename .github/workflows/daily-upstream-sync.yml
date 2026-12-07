@@ -1,0 +1,33 @@
+name: Daily upstream repository sync
+
+on:
+  schedule:
+    # 10:30 AM Asia/Kolkata (UTC+05:30) = 05:00 UTC
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync-local-workspace:
+    name: Pull upstream changes into the WSL workspace
+    runs-on: [self-hosted, linux, x64, wsl]
+    timeout-minutes: 30
+    steps:
+      - name: Check out the test automation repository
+        uses: actions/checkout@v4
+
+      - name: Verify the local workspace
+        run: |
+          test -d /home/kumar/REFUGEE-SYSTEM/repositories
+          test -x tooling/scripts/sync-upstream-repositories.sh
+
+      - name: Fetch and fast-forward all seven upstream repositories
+        env:
+          REFUGEE_SYSTEM_WORKSPACE: /home/kumar/REFUGEE-SYSTEM
+        run: bash tooling/scripts/sync-upstream-repositories.sh

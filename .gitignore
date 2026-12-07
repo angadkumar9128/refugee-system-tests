@@ -1,0 +1,34 @@
+# Local source checkouts (kept as independent Git repositories)
+/repositories/
+
+# Local credentials and environment files
+**/.env
+**/.env.*
+!**/.env.example
+
+# Python
+**/venv/
+**/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.coverage
+**/htmlcov/
+*.py[cod]
+
+# Node / Playwright
+**/node_modules/
+**/playwright-report/
+**/test-results/
+**/allure-results/
+
+# Generated QA output
+qa/reports/*
+!qa/reports/.gitkeep
+qa/artifacts/*
+!qa/artifacts/.gitkeep
+
+# Logs and OS files
+*.log
+.DS_Store
+Thumbs.db
