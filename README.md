@@ -51,7 +51,7 @@ See [docs/setup/LOCAL_SETUP.md](docs/setup/LOCAL_SETUP.md) for the service depen
 
 ## Daily upstream synchronization and automatic deployment
 
-The workflow `.github/workflows/daily-upstream-sync.yml` is scheduled for **10:30 AM India Standard Time** (05:00 UTC) and can also be started manually.
+The workflow `.github/workflows/daily-upstream-sync.yml` is scheduled for **10:30 AM India Standard Time** (05:00 UTC) and can also be started manually. Manual dispatch supports `force_deploy` and a comma-separated `deploy_repositories` input, so a failed deployment can be retried even when the upstream sync has already completed and reports no new commits.
 
 It runs on a self-hosted GitHub Actions runner labelled `wsl` on the WSL computer. This is necessary because GitHub-hosted runners cannot write directly to your local WSL filesystem. The computer and runner must be online at the scheduled time; GitHub may delay scheduled workflows during periods of high load.
 
