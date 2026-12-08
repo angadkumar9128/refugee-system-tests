@@ -7,21 +7,30 @@ if [[ ! -d "$ROOT/repositories" ]]; then
   exit 2
 fi
 
-declare -A BRANCHES=(
-  [REFUGEE_PBMS]=develop
-  [Refugee-Registry]=develop
-  [Refugee-G2P-Bridge]=develop
-  [Refugee-SPAR]=develop
-  [Refugee-Dashboard]=develop
-  [Staff-Portal-Hub]=develop
-  [CI-CD-Monitor]=main
+# Keep the order stable so logs and deployment decisions are reproducible.
+REPOSITORIES=(
+  Refugee-Registry
+  Refugee-SPAR
+  REFUGEE_PBMS
+  Refugee-G2P-Bridge
+  Refugee-Dashboard
+  Staff-Portal-Hub
+  CI-CD-Monitor
 )
+
+branch_for() {
+  case "$1" in
+    CI-CD-Monitor) printf 'main' ;;
+    *) printf 'develop' ;;
+  esac
+}
 
 failures=0
 changed_repos=()
-for name in "${!BRANCHES[@]}"; do
+
+for name in "${REPOSITORIES[@]}"; do
   repo="$ROOT/repositories/$name"
-  branch="${BRANCHES[$name]}"
+  branch="$(branch_for "$name")"
   echo
   echo "========== $name ($branch) =========="
 
@@ -41,28 +50,58 @@ for name in "${!BRANCHES[@]}"; do
   before="$(git -C "$repo" rev-parse HEAD)"
   stash_ref=""
   if [[ -n "$(git -C "$repo" status --porcelain)" ]]; then
-    echo "[sync] Preserving local modifications in a temporary Git stash."
+    echo "[sync] Preserving local modifications and untracked files in a temporary Git stash."
     git -C "$repo" stash push --include-untracked -m "automatic-upstream-sync-$(date -u +%Y%m%dT%H%M%SZ)"
     stash_ref="$(git -C "$repo" stash list -1 --format='%gd')"
   fi
 
-  if ! git -C "$repo" fetch --prune origin; then
-    echo "[sync] ERROR: fetch failed for $name." >&2
-    if [[ -n "$stash_ref" ]]; then git -C "$repo" stash pop "$stash_ref" || true; fi
+  # Fetch only the branch this workspace is supposed to track. A plain
+  # 'git fetch origin' follows every configured refspec and previously
+  # stalled while processing an unrelated branch in Staff-Portal-Hub.
+  fetch_ok=0
+  for attempt in 1 2; do
+    echo "[sync] Fetching origin/$branch (attempt $attempt/2; 60-second limit)."
+    if GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=Never timeout --signal=TERM --kill-after=10s 60s \
+      git -C "$repo" \
+        -c credential.interactive=never \
+        -c http.lowSpeedLimit=1000 \
+        -c http.lowSpeedTime=30 \
+        fetch --prune --no-recurse-submodules origin \
+        "+refs/heads/$branch:refs/remotes/origin/$branch"; then
+      fetch_ok=1
+      break
+    fi
+    if (( attempt < 2 )); then
+      echo "[sync] Fetch attempt failed; retrying once after 5 seconds." >&2
+      sleep 5
+    fi
+  done
+
+  if (( fetch_ok == 0 )); then
+    echo "[sync] ERROR: fetch failed or timed out for $name/$branch." >&2
+    if [[ -n "$stash_ref" ]]; then
+      if ! git -C "$repo" stash pop "$stash_ref"; then
+        echo "[sync] ERROR: local stash $stash_ref could not be reapplied; it has been retained." >&2
+      fi
+    fi
     failures=$((failures + 1))
     continue
   fi
 
-  if ! git -C "$repo" merge --ff-only "origin/$branch"; then
+  if ! git -C "$repo" merge --ff-only "refs/remotes/origin/$branch"; then
     echo "[sync] ERROR: fast-forward failed for $name; local history was not rewritten." >&2
-    if [[ -n "$stash_ref" ]]; then git -C "$repo" stash pop "$stash_ref" || true; fi
+    if [[ -n "$stash_ref" ]]; then
+      if ! git -C "$repo" stash pop "$stash_ref"; then
+        echo "[sync] ERROR: local stash $stash_ref could not be reapplied; it has been retained." >&2
+      fi
+    fi
     failures=$((failures + 1))
     continue
   fi
 
   if [[ -n "$stash_ref" ]]; then
     if ! git -C "$repo" stash pop "$stash_ref"; then
-      echo "[sync] ERROR: could not reapply local changes for $name. The stash is retained; resolve it manually." >&2
+      echo "[sync] ERROR: could not reapply local changes for $name. The stash is retained; resolve conflicts before deploying." >&2
       failures=$((failures + 1))
       continue
     fi
@@ -81,7 +120,7 @@ done
 
 if (( failures > 0 )); then
   echo
-  echo "[sync] Completed with $failures repository error(s). Review the output above." >&2
+  echo "[sync] Completed with $failures repository error(s). No deployment should run." >&2
   exit 1
 fi
 
