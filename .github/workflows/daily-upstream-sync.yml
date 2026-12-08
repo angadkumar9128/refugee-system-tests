@@ -49,6 +49,7 @@ jobs:
 
       - name: Fetch and fast-forward all seven upstream repositories
         id: sync
+        timeout-minutes: 15
         env:
           REFUGEE_SYSTEM_WORKSPACE: /home/kumar/REFUGEE-SYSTEM
           GIT_TERMINAL_PROMPT: "0"
@@ -57,6 +58,7 @@ jobs:
 
       - name: Rebuild and restart only affected application stacks
         if: ${{ success() && (steps.sync.outputs.changed_repositories != '' || (github.event_name == 'workflow_dispatch' && inputs.force_deploy)) }}
+        timeout-minutes: 25
         env:
           REFUGEE_SYSTEM_WORKSPACE: /home/kumar/REFUGEE-SYSTEM
           CHANGED_REPOSITORIES: ${{ steps.sync.outputs.changed_repositories || (inputs.force_deploy && inputs.deploy_repositories) || '' }}
