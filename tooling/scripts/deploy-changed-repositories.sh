@@ -59,11 +59,24 @@ run_stack() {
   ./scripts/up.sh
 }
 
+run_registry_stack() {
+  cd "$ROOT/repositories/Refugee-Registry"
+  echo
+  echo "========== Deploying Refugee-Registry =========="
+  echo "[deploy] Automated Registry refresh: LOAD_SAMPLE_DATA=false."
+  if ! LOAD_SAMPLE_DATA=false ./scripts/up.sh; then
+    echo "[deploy] Registry startup/bootstrap failed on the first attempt." >&2
+    echo "[deploy] Waiting 20 seconds for Keycloak and dependent services, then retrying once." >&2
+    sleep 20
+    # Registry bootstrap and seed operations are designed to be repeatable.
+    # Do not load demo/sample beneficiaries during an automated refresh.
+    LOAD_SAMPLE_DATA=false ./scripts/up.sh
+  fi
+}
+
 # Keep the dependency order: Registry -> SPAR -> PBMS -> Bridge -> Dashboard.
 if [[ -n "${selected[registry]:-}" ]]; then
-  # Keep automated refreshes from inserting another demo beneficiary dataset.
-  cd "$ROOT/repositories/Refugee-Registry"
-  LOAD_SAMPLE_DATA=false ./scripts/up.sh
+  run_registry_stack
 fi
 
 if [[ -n "${selected[spar]:-}" ]]; then
