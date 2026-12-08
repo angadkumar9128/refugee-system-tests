@@ -3,7 +3,7 @@ name: Daily upstream sync and changed-service deployment
 on:
   schedule:
     # 11:22 AM Asia/Kolkata (UTC+05:30) = 05:52 UTC
-    - cron: "52 5 * * *"
+    - cron: "30 5 * * *"
   workflow_dispatch:
     inputs:
       force_deploy:
