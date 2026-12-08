@@ -2,7 +2,7 @@ name: Daily upstream sync and changed-service deployment
 
 on:
   schedule:
-    # 10:30 AM Asia/Kolkata (UTC+05:30) = 05:00 UTC
+    # 11:22 AM Asia/Kolkata (UTC+05:30) = 05:52 UTC
     - cron: "52 5 * * *"
   workflow_dispatch:
     inputs:
@@ -28,7 +28,7 @@ jobs:
   sync-and-deploy-local:
     name: Sync upstream repositories and deploy changed services in WSL
     runs-on: [self-hosted, linux, x64, wsl]
-    timeout-minutes: 120
+    timeout-minutes: 30
     steps:
       - name: Check out the test automation repository
         uses: actions/checkout@v5
@@ -42,10 +42,17 @@ jobs:
           test -x tooling/scripts/sync-upstream-repositories.sh
           test -x tooling/scripts/deploy-changed-repositories.sh
 
+      - name: Verify Docker Engine availability
+        run: |
+          timeout 20s docker info >/dev/null
+          docker compose version
+
       - name: Fetch and fast-forward all seven upstream repositories
         id: sync
         env:
           REFUGEE_SYSTEM_WORKSPACE: /home/kumar/REFUGEE-SYSTEM
+          GIT_TERMINAL_PROMPT: "0"
+          GCM_INTERACTIVE: "Never"
         run: bash tooling/scripts/sync-upstream-repositories.sh
 
       - name: Rebuild and restart only affected application stacks
