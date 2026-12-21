@@ -85,3 +85,11 @@ The Registry automated update sets `LOAD_SAMPLE_DATA=false` to avoid inserting a
 - Do not use destructive Docker volume resets as routine troubleshooting.
 
 ---
+
+## AI handover / continuation context
+
+For a new ChatGPT conversation or after context loss, begin with
+[docs/AI_HANDOVER/START_HERE.md](docs/AI_HANDOVER/START_HERE.md). Read the
+other files in docs/AI_HANDOVER/ for architecture, repositories, local ports,
+databases, operational commands, safety rules, QA progress and open issues.
+These notes are a dated snapshot; verify live state before making changes.

@@ -1,0 +1,328 @@
+[
+  {
+    "case_id": "NEG-001",
+    "field": "given_name",
+    "value": "Amani@K",
+    "validation_target": "alphabetic-only",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-002",
+    "field": "last_name",
+    "value": "KUMAR*",
+    "validation_target": "alphabetic-only",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-003",
+    "field": "birth_date",
+    "value": "1111-01-01",
+    "validation_target": "minimum plausible DOB",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-004",
+    "field": "birth_date",
+    "value": "2027-01-01",
+    "validation_target": "future date",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-005",
+    "field": "arrival_date",
+    "value": "1000-01-01",
+    "validation_target": "minimum plausible arrival",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-006",
+    "field": "arrival_date",
+    "value": "2027-01-01",
+    "validation_target": "future date",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-007",
+    "field": "country_of_origin",
+    "value": "ZZZ",
+    "validation_target": "codelist membership",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-008",
+    "field": "nationality",
+    "value": "ZZZ",
+    "validation_target": "codelist membership",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-009",
+    "field": "languages_known",
+    "value": "AR,SW",
+    "validation_target": "list type",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-010",
+    "field": "languages_known",
+    "value": [
+      "AR",
+      ""
+    ],
+    "validation_target": "no empty list items",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-011",
+    "field": "languages_known",
+    "value": [
+      "AR",
+      "ZZ"
+    ],
+    "validation_target": "codelist membership",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-012",
+    "field": "household_size",
+    "value": 0,
+    "validation_target": "minimum 1",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-013",
+    "field": "number_of_males",
+    "value": -1,
+    "validation_target": "nonnegative integer",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-014",
+    "field": "number_of_females",
+    "value": -1,
+    "validation_target": "nonnegative integer",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-015",
+    "field": "number_of_children_under_18",
+    "value": -1,
+    "validation_target": "nonnegative integer",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-016",
+    "field": "relationship_to_head",
+    "value": "COUSIN",
+    "validation_target": "relationship codelist",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-017",
+    "field": "household_phone",
+    "value": "+256771234567",
+    "validation_target": "Uganda international phone format",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-018",
+    "field": "household_phone",
+    "value": "07ABC12345",
+    "validation_target": "numeric phone",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-019",
+    "field": "child_count",
+    "value": "-",
+    "validation_target": "integer >= 1",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-020",
+    "field": "child_count",
+    "value": 0,
+    "validation_target": "integer >= 1",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-021",
+    "field": "document_type",
+    "value": "FAKE_ID",
+    "validation_target": "document type enum",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-022",
+    "field": "document_number",
+    "value": "@@@###",
+    "validation_target": "document-number format",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-023",
+    "field": "issue_date",
+    "value": "2027-01-01",
+    "validation_target": "past-only",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-024",
+    "field": "expiry_date",
+    "value": "2020-01-01",
+    "validation_target": "expiry >= issue",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-025",
+    "field": "legal_status",
+    "value": "UNKNOWN",
+    "validation_target": "legal status enum",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-026",
+    "field": "rsd_application_date",
+    "value": "1111-01-01",
+    "validation_target": "minimum plausible RSD date",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-027",
+    "field": "rsd_application_date",
+    "value": "2027-01-01",
+    "validation_target": "future date",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-028",
+    "field": "need_category",
+    "value": "UNKNOWN",
+    "validation_target": "specific-needs enum",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-029",
+    "field": "date_identified",
+    "value": "2027-01-01",
+    "validation_target": "future date",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-030",
+    "field": "wg_seeing",
+    "value": "INVALID",
+    "validation_target": "Washington Group enum",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-031",
+    "field": "informed_consent_date",
+    "value": "2027-01-01",
+    "validation_target": "future date",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-032",
+    "field": "partner_data_sharing_consent",
+    "value": "OPM",
+    "validation_target": "list type",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-033",
+    "field": "programme",
+    "value": "UNKNOWN_PROGRAMME",
+    "validation_target": "programme enum",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-034",
+    "field": "enrolment_date",
+    "value": "2027-01-01",
+    "validation_target": "future date",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-035",
+    "field": "exit_date",
+    "value": "2024-01-01",
+    "validation_target": "exit >= enrolment",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-036",
+    "field": "exit_reason",
+    "value": "UNKNOWN",
+    "validation_target": "exit reason enum",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-037",
+    "field": "current_region",
+    "value": "MIDDLE",
+    "validation_target": "valid region",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-038",
+    "field": "current_settlement",
+    "value": "NOT_A_SETTLEMENT",
+    "validation_target": "valid settlement",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-039",
+    "field": "current_settlement",
+    "value": "NAKIVALE",
+    "validation_target": "region/settlement match",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  },
+  {
+    "case_id": "NEG-040",
+    "field": "birth_date",
+    "value": "not-a-date",
+    "validation_target": "date parsing",
+    "persist": false,
+    "note": "Negative test only; do not save as a beneficiary record."
+  }
+]

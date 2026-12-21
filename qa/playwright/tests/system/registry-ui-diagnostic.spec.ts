@@ -5,7 +5,7 @@ test('trace Registry Staff UI redirects and browser errors', async ({ page }) =>
   const consoleErrors: string[] = [];
   const pageErrors: string[] = [];
   const failedRequests: string[] = [];
-  page.on('framenavigated', frame => { if (frame === page.mainFrame()) navigations.push(frame.url()); });
+  await page.on('framenavigated', frame => { if (frame === page.mainFrame()) navigations.push(frame.url()); });
   page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
   page.on('pageerror', error => pageErrors.push(error.message));
   page.on('requestfailed', request => failedRequests.push(`${request.url()} :: ${request.failure()?.errorText}`));

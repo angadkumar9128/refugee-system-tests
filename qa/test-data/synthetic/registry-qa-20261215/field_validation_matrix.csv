@@ -1,0 +1,52 @@
+field,section,widget,codelist_or_constraint,backend_observation,negative_test
+last_name,personal,text,alphabetic,No explicit server-side name validator,KUMAR*
+given_name,personal,text,alphabetic,No explicit server-side name validator,Amani@
+gender,personal,select,REFUGEE_GENDER,Enum validation,UNKNOWN
+is_birth_date_estimated,personal,boolean,yes/no,Boolean model type,string
+birth_date,personal,date,past-only,Future bound only; no lower bound,1111-01-01
+age,personal,display,derived,Server derives from birth_date,manual age 200
+place_of_birth,personal,text,free text,No domain validator found,script-like text
+marital_status,personal,select,REFUGEE_MARITAL_STATUS,Enum validation,UNKNOWN
+country_of_origin,personal,select,COUNTRY_OF_ORIGIN,No backend enum validation found,ZZZ
+nationality,personal,select,NATIONALITY,No backend enum validation found,ZZZ
+languages_known,personal,multi-select,LANGUAGE,List/empty checked; codes not checked,"['AR','ZZ']"
+arrival_date,personal,date,past-only,Future bound only; no lower bound/chronology,1000-01-01
+current_region,personal,select,REFUGEE_REGION,Strict validation,MIDDLE
+current_settlement,personal,select,REFUGEE_SETTLEMENT,Strict region mapping,NOT_A_SETTLEMENT
+record_image_document_id,personal,file,jpg/png/webp,Upload test pending,exe
+has_household,household,boolean,yes/no,False clears household fields,string
+household_size,household,number,integer min 1,Server min 1,0
+number_of_males,household,number,integer min 0,Server nonnegative and total <= size,-1
+number_of_females,household,number,integer min 0,Server nonnegative and total <= size,-1
+number_of_children_under_18,household,number,integer min 0,Server nonnegative and <= size,-1
+is_head_of_household,household,boolean,yes/no,Head clears relationship,string
+relationship_to_head,household,select,REFUGEE_HOUSEHOLD_RELATIONSHIP,Enum validation,COUSIN
+household_phone,household,text,Uganda mobile format,Pattern uses +251 or local 07/09,+256771234567
+household_address,household,text,free text,No domain validator found,script-like text
+unaccompanied_separated_status,uasc,select,UNACCOMPANIED_CHILD,Enum validation,UNKNOWN
+child_count,uasc,number,integer min 1,UASC child table >=1; refugee helper differs,0
+document_type,documents,select,IDENTITY_DOCUMENT_TYPE,Enum validation,FAKE_ID
+document_number,documents,text,doc-type format,No format validator found,@@@###
+issue_date,documents,date,past-only,Backend doesn't reject future issue_date,2027-01-01
+expiry_date,documents,date,date,Backend expiry >= issue,before issue
+legal_status,legal,select,LEGAL_STATUS,Enum validation,UNKNOWN
+rsd_application_date,legal,date,past-only,Future bound only; no lower bound/conditional,1111-01-01
+security_screening_status,legal,select,SECURITY_SCREENING,Read-only in UI,edit
+need_category,needs,select,SPECIFIC_NEED_CATEGORY,Enum validation,UNKNOWN
+date_identified,needs,date,past-only,Future bound,2027-01-01
+notes,needs,text,free text,No domain validator found,script-like text
+wg_seeing,health,select,WASHINGTON_GROUP_ANSWER,Enum validation,INVALID
+wg_hearing,health,select,WASHINGTON_GROUP_ANSWER,Enum validation,INVALID
+wg_walking,health,select,WASHINGTON_GROUP_ANSWER,Enum validation,INVALID
+wg_remembering,health,select,WASHINGTON_GROUP_ANSWER,Enum validation,INVALID
+wg_self_care,health,select,WASHINGTON_GROUP_ANSWER,Enum validation,INVALID
+wg_communicating,health,select,WASHINGTON_GROUP_ANSWER,Enum validation,INVALID
+has_serious_medical_condition,health,boolean,yes/no,Boolean model type,string
+programme,targeting,select,PROGRAMME,Nonblank checked; code membership not checked,UNKNOWN_PROGRAMME
+enrolment_date,targeting,date,past-only,Future date rejected,2027-01-01
+exit_date,targeting,date,date,Exit >= enrolment,before enrolment
+exit_reason,targeting,select,EXIT_REASON,Enum validation,UNKNOWN
+informed_consent_given,consent,boolean,yes/no,Boolean model type,string
+informed_consent_date,consent,date,past-only,Future date rejected,2027-01-01
+partner_data_sharing_consent,consent,multi-select,PARTNER_CONSENT,List/empty checked; codes not checked,OPM
+consent_document_id,consent,file,pdf/doc/txt,Upload test pending,exe

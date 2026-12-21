@@ -87,7 +87,7 @@ test.describe('REFUGEE-SYSTEM backend services', () => {
 });
 
 test.describe('REFUGEE-SYSTEM user interfaces', () => {
-  test('Registry Staff UI redirects to Keycloak and completes staff sign-in', async ({ page }) => {
+  test('REG-008 Registry Staff UI redirects to Keycloak and completes staff sign-in', async ({ page }) => {
     test.setTimeout(90_000);
     const password = process.env.REFUGEE_DEMO_USER_PASSWORD;
     test.skip(!password, 'REFUGEE_DEMO_USER_PASSWORD is missing from Refugee-Registry/.env');

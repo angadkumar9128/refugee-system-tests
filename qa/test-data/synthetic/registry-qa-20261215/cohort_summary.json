@@ -1,0 +1,36 @@
+{
+  "generated_on": "2026-12-15",
+  "cohort_size": 100,
+  "form_id": "c0000000-0000-0000-0000-000000000002",
+  "register_id": "a0000000-0000-0000-0000-000000000002",
+  "workflow_plan": {
+    "PENDING_APPROVAL": 10,
+    "APPROVE": 60,
+    "PENDING_VERIFICATION": 10,
+    "DRAFT": 10,
+    "REJECT": 10
+  },
+  "legal_status": {
+    "ASYLUM_SEEKER_PENDING_APPEAL": 10,
+    "RECOGNISED_REFUGEE": 40,
+    "ASYLUM_SEEKER_LODGED": 20,
+    "ASYLUM_SEEKER_PENDING_INTERVIEW": 10,
+    "EXCLUDED": 5,
+    "REJECTED": 7,
+    "HOST_COMMUNITY": 8
+  },
+  "origin": {
+    "SOM": 26,
+    "COD": 18,
+    "SSD": 18,
+    "SDN": 20,
+    "ERI": 18
+  },
+  "household_yes": 70,
+  "uasc_records": 12,
+  "identity_documents": 80,
+  "specific_needs": 25,
+  "negative_validation_cases": 40,
+  "field_matrix_rows": 51,
+  "note": "Synthetic QA only. Invalid inputs are never to be persisted."
+}
