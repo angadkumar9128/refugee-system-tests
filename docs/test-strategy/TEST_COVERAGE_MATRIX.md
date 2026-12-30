@@ -1,7 +1,7 @@
 # REFUGEE-SYSTEM — Test Coverage Matrix
 
 **Evidence baseline:** checklist generated 2026-12-18T11:32:28Z.
-**Status:** Initial matrix; Phase 1 master coverage audit remains open.
+**Status:** Phase 1 master coverage audit executed 2026-12-21; Phase 2 static/unit audit partially executed 2026-12-21; Phase 3 read-only API/contract subset executed 2026-12-21. See [Phase 1 report](../../qa/reports/PHASE_1_MASTER_QA_COVERAGE_AUDIT_2026-12-21.md), [Phase 2 report](../../qa/reports/PHASE_2_STATIC_ANALYSIS_UNIT_TEST_AUDIT_2026-12-21.md) and [Phase 3 report](../../qa/reports/PHASE_3_API_CONTRACT_NEGATIVE_TESTS_2026-12-21.md). Manual authentication, RBAC, traceability, dependency-complete unit tests and protected-endpoint authorization follow-ups remain open.
 **Companions:** [Master Test Plan](MASTER_TEST_PLAN.md) · [Defect Register](DEFECT_REGISTER.md) · [QA Guidebook](REFUGEE_SYSTEM_QA_GUIDEBOOK.md)
 
 ## 1. Status definitions
@@ -147,6 +147,67 @@ The saved checklist contains **41 checks: 27 PASSED, 3 FAILED, 11 MANUAL**. A se
 
 ## 6. Update log
 
+| 2026-12-21 | Phase 1 audit executed; detailed dated report saved in qa/reports. Inventory complete with manual and traceability follow-ups open. |
+
 | Date | Update |
 |---|---|
 | 2026-12-21 | Initial companion matrix created from 2026-12-18 checklist and continuation report; full requirement inventory remains open |
+
+
+## 7. Phase 2 static analysis and unit-test audit
+
+**Date:** 2026-12-21  
+**Report:** [Phase 2 Static Analysis and Unit-Test Audit](../../qa/reports/PHASE_2_STATIC_ANALYSIS_UNIT_TEST_AUDIT_2026-12-21.md)  
+**Overall status:** PARTIAL - successful test subset, with dependency/runtime blockers and authenticated Hub verification open.
+
+| Check | Result |
+|---|---|
+| Python AST syntax scan | 497 files; 0 syntax errors |
+| Staff Portal Hub TypeScript | PASSED |
+| Staff Portal Hub Oxlint | 0 errors; 1 Fast Refresh warning |
+| Registry household validation | 11 passed |
+| Dashboard API unit subset | 36 passed |
+| CI/CD Monitor unit tests | 11 passed; 5 subtests |
+| Hub launcher Playwright | 2 failed before authentication; sign-in form shown, launcher not evaluated |
+| Additional Registry/Bridge/PBMS/SPAR suites | BLOCKED / NOT VERIFIED due to missing dependencies, runtime or test tooling |
+
+**Key follow-ups:** authenticated Hub launcher and destinations; dependency-complete Registry/Bridge/SPAR/PBMS unit execution; PBMS Odoo test harness; rerun PBMS cash/bank config after WSL stabilizes. No live container dependencies were installed and no business writes were performed.
+
+## 8. Update log
+
+| Date | Update |
+|---|---|
+| 2026-12-21 | Phase 2 partial audit recorded; see dated report. Phase 2 exit criteria remain unmet. |
+
+
+## 9. Phase 3 read-only API and contract subset
+
+**Date:** 2026-12-21  
+**Report:** [Phase 3 API Contract and Negative-Validation Audit](../../qa/reports/PHASE_3_API_CONTRACT_NEGATIVE_TESTS_2026-12-21.md)  
+**Overall status:** PARTIAL - 26 passed, 0 failed; protected-endpoint authorization remains open.
+
+| Suite | Result |
+|---|---|
+| Dashboard | 4 passed |
+| G2P Bridge / Example Bank | 6 passed |
+| PBMS | 4 passed |
+| Registry | 7 passed |
+| SPAR read-only subset | 5 passed |
+| **Total** | **26 passed** |
+
+The Bridge malformed-request test confirmed three empty-body requests were rejected with HTTP 400/422. SPAR-005 mapping lifecycle was intentionally excluded because it writes mapping state. No valid disbursement/payment request or business-record mutation was performed.
+
+**Open:** protected endpoint 401/403 matrix, role-to-route authorization, token claim/expiry validation, maker-checker, and manual account checks.
+
+
+## 10. Hub credentialed administrator smoke result
+
+**Date:** 2026-12-21  
+**Test ID:** P2-HUB-AUTH-001  
+**Result:** Administrator login passed; staff-role verification remains manual.
+
+The approved retry authenticated successfully and displayed the Portal Administrator identity. Four primary home links were observed: Intake Form, Registry, PBMS and Dashboard. The source defines a separate dashboard submenu with three destinations (Register Dashboard, Beneficiary Dashboard and G2P Bridge), not six flat home tiles.
+
+**QA defect:** the current Playwright Hub test expects six flat home tiles and uses a different Registry dashboard label from the source configuration. Update the automation to test authentication, role-filtered home cards and nested dashboard navigation separately. Do not interpret the prior two Hub Playwright failures as a confirmed launcher runtime defect.
+
+**Still open:** staff account role visibility, dashboard submenu rendering/URLs, and PBMS maker-checker role comparison.

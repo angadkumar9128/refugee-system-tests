@@ -12,7 +12,9 @@ export class RegistrySubmissionsPage {
   }
   async open(baseUrl = process.env.REGISTRY_UI_URL ?? 'http://127.0.0.1:3150'): Promise<void> {
     await this.page.goto(new URL('/en/tasks/intake-form', baseUrl).toString(), { waitUntil: 'domcontentloaded', timeout: 45_000 });
-    await waitForAppShell(this.page, 30_000);
+    if (!this.page.url().includes(':8280')) {
+      await waitForAppShell(this.page, 30_000);
+    }
   }
   async startNewRefugeeIntake(): Promise<void> {
     await expect(this.createNewSubmission).toBeVisible({ timeout: 20_000 });

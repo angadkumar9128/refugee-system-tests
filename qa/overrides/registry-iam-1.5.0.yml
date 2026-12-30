@@ -1,0 +1,4 @@
+services:
+  iam-staff-api:
+    image: local/iam-staff-portal-api:1.5.0-compatible
+    pull_policy: never

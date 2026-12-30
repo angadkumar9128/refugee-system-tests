@@ -22,3 +22,7 @@ Then inspect live Git branches/status, Docker containers and relevant repository
 - Update docs/AI_HANDOVER/QA_PROGRESS_AND_OPEN_ISSUES.md after significant QA work, clearly separating confirmed defects, observations, blockers and tests not run.
 - Update LOCAL_ENVIRONMENT_AND_PORTS.md when ports, database mappings or runtime health are re-verified.
 - Ask before committing, pushing, deleting, resetting or making persistent business-data changes.
+
+## Fix log (required)
+
+After fixing any issue, record it in docs/AI_HANDOVER/QA_PROGRESS_AND_OPEN_ISSUES.md: date, symptom, cause (mark if inferred), files or settings changed, rollback, what was verified and what was not tested. Never include secrets.

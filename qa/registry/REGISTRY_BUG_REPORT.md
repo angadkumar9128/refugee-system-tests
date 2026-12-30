@@ -175,3 +175,18 @@ Only promote an item to a confirmed bug when the final E2E report includes:
 **Severity:** Medium (provisional data-integrity concern)  
 
 The read-only count changed from 28 submissions in the prior audit to 33 in the latest audit. Current state is 32 DRAFT/PENDING and 1 FINAL/APPROVED; live refugee register remains 101. The five net additions are drafts and were not created by the current QA automation. The connected browser already had an existing registrar session; no attempt was made to alter any draft or infer who created them. Confirm with the application owner whether these are expected operator activity, autosaves, or duplicate sessions. Preserve all rows until reviewed.
+
+## Continuation findings — 2026-12-23
+
+### REG-UI-003 — Intake dropdown requests raced Staff UI authentication
+
+- Severity: High — blocks usable authenticated intake-form metadata until the page is loaded through the authenticated path.
+- Status: Local fix applied and deployed to `staff-ui`; final authenticated dropdown validation remains pending.
+- Live browser evidence (sanitized): the connected Chrome tab showed repeated `401 - Unauthorized` notifications and six native selects containing only `Select` (Gender, Marital Status, Country of Origin, Nationality, Current Region and Current Settlement).
+- `/api/me` returned HTTP 200 for the existing Staff Registrar session (`preferred_username: staff`); no cookies or tokens were exposed.
+- Source/container evidence: the compiled `/api/attributes/values` route rejects requests before forwarding when `X-Access-Token` is absent. Master-data API authentication is disabled for this local stack, and its logs contained no corresponding attribute requests. IAM `get_logged_in_user` and permission calls returned HTTP 200. This rules out missing seeded rows and does not justify changing Keycloak roles.
+- Root cause: the protected page could render and start page-level attribute requests before the IAM callback had established token cookies. Those early requests were correctly rejected by the proxy and were not retried.
+- Local repair: `ui/staff-ui/overrides/src/proxy.ts` now redirects protected page requests without token cookies through the existing `/api/login` flow. `docker-compose.yml` health check now probes `/api/login` and accepts its expected 307 redirect. API authorization behavior was not weakened.
+- Deployment evidence: `docker compose build staff-ui` completed successfully; only `staff-ui` was recreated. It is healthy. Unauthenticated requests to the intake page return HTTP 307 to `/api/login`; unauthenticated `/api/me` and `/api/attributes/values` remain HTTP 401.
+- Preservation: no database, Redis or MinIO volume was deleted or reset; no credentials or Keycloak roles were changed; existing records and local working-tree changes were preserved.
+- Remaining limitation: Chrome computer-use stopped while opening native DevTools, so a direct Network-panel capture of the authenticated request headers could not be completed. The post-deploy browser session was not re-driven through region and settlement selection; those dependent dropdowns still require one authenticated manual/Playwright pass before this is marked fully verified.
