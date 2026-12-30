@@ -2,7 +2,7 @@ name: Daily upstream sync and changed-service deployment
 
 on:
   schedule:
-    # 11:22 AM Asia/Kolkata (UTC+05:30) = 05:52 UTC
+    # 11:00 AM Asia/Kolkata (UTC+05:30) = 05:30 UTC
     - cron: "30 5 * * *"
   workflow_dispatch:
     inputs:
@@ -47,7 +47,7 @@ jobs:
           timeout 20s docker info >/dev/null
           docker compose version
 
-      - name: Fetch and fast-forward all seven upstream repositories
+      - name: Fetch and fast-forward all seven configured upstream repositories (six application repos plus CI-CD-Monitor)
         id: sync
         timeout-minutes: 15
         env:

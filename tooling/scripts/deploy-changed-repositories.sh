@@ -106,8 +106,8 @@ if [[ -n "${selected[staff_portal]:-}" ]]; then
   echo "========== Building Staff-Portal-Hub =========="
   cd "$ROOT/repositories/Staff-Portal-Hub/Portal_hub"
   npm ci
-  npm run build
   npm run lint
+  npm run build
   # Reuse the local Registry Keycloak admin credentials without printing them.
   set -a
   # shellcheck disable=SC1091
@@ -124,4 +124,7 @@ if [[ -z "${selected[registry]:-}${selected[spar]:-}${selected[pbms]:-}${selecte
 fi
 
 echo
-echo "[deploy] All selected application stacks rebuilt/restarted successfully."
+echo "[deploy] Selected Docker Compose application stacks completed their build/startup steps."
+if declare -p selected | grep -q "staff_portal"; then
+  echo "[deploy] Staff-Portal-Hub passed lint/build and SSO configuration; it has no Docker Compose stack, so this workflow did not restart a running web server/container."
+fi
