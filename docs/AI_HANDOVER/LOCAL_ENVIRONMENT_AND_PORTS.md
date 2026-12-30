@@ -91,3 +91,13 @@ Not healthy / health not green:
 - Superset and Staff Portal Hub were not in Docker listing. Staff Portal Hub is normally a host-run Vite process.
 
 This is a dated observation. Re-run docker ps and repository status scripts before acting.
+
+
+## Runtime verification — 2026-12-30
+
+- Docker Desktop context is `default`; Docker Engine reports version 29.10.1.
+- All application containers across Registry, PBMS, SPAR, G2P Bridge and Refugee Dashboard were running. Every container that defines a health check reported healthy. Celery worker/beat and Registry program-sync containers were running without a health status.
+- HTTP checks: Registry Staff UI `/en` returned 200; PBMS Odoo `/web/login` returned 302 (login redirect); PBMS Staff API `/openapi.json` returned 200; SPAR Mapper `/openapi.json` returned 200; G2P Bridge `/openapi.json` returned 200; Staff Portal Hub `/` returned 200.
+- Dashboard API root `/` returned 404; its Docker container was healthy. The root route is not treated as a health endpoint; use the dashboard API's documented health route for an HTTP-level check.
+- Staff Portal Hub Vite server was started at `http://127.0.0.1:5173/`; its startup hook confirmed the `portal-hub` Keycloak client was ready without creating users or changing role mappings.
+- Upstream fetch found no new commits on the six application `develop` branches. No application image rebuild was needed; existing healthy containers were left running.
